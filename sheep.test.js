@@ -14,7 +14,18 @@ test("draws a sheep", () => assert.equal(sheep({ wool: 8 }), LEFT));
 test("faces right", () => {
   const lines = sheep({ wool: 8, facing: "right" }).split("\n");
   assert.equal(lines[2], "~(@@@@@@@@(  o)");
-  assert.equal(lines[4], "   ||  ||");
+  assert.equal(lines[4], "    ||  ||");
+});
+
+test("faces right as a true mirror image", () => {
+  const SWAP = { "(": ")", ")": "(", "`": "'", "'": "`" };
+  for (const wool of [8, 25, 40]) {
+    const left = sheep({ wool }).split("\n");
+    const width = Math.max(...left.map((l) => l.length));
+    const mirrored = left.map((l) =>
+      [...l.padEnd(width)].reverse().map((c) => SWAP[c] ?? c).join("").trimEnd());
+    assert.deepEqual(sheep({ wool, facing: "right" }).split("\n"), mirrored);
+  }
 });
 
 test("sleeps", () => assert.match(sheep({ asleep: true }), /\(- {2}\)/));
