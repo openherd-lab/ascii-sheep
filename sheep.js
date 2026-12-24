@@ -11,18 +11,33 @@ const WIDE = new RegExp("[\\p{Emoji_Presentation}\\ufe0f\\u1100-\\u115f\\u2329\\
   "\\uffe0-\\uffe6\\u{16fe0}-\\u{18dff}\\u{1aff0}-\\u{1b2ff}\\u{1f200}-\\u{1f265}\\u{20000}-\\u{3fffd}]", "u");
 const INVISIBLE = /^[\p{M}\p{Cf}]+$/u;
 
+// Half-width kana's voicing marks join the letter before, but are drawn beside it.
+const VOICING = /(?!^)[\uff9e\uff9f]/g;
+
+function columnsOfOne(c) {
+  if (INVISIBLE.test(c)) return 0;
+  // A selector or mark after a space changes nothing that is drawn.
+  if (c.startsWith(" ")) return 1;
+  return (WIDE.test(c) ? 2 : 1) + (c.match(VOICING)?.length ?? 0);
+}
+
 /** How many columns a text takes in a monospace font. */
-const columns = (text) => characters(text)
-  .reduce((sum, c) => sum + (INVISIBLE.test(c) ? 0 : WIDE.test(c) ? 2 : 1), 0);
+const columns = (text) => characters(text).reduce((sum, c) => sum + columnsOfOne(c), 0);
 
 const pad = (text, width) => text + " ".repeat(width - columns(text));
 
 /** Cuts a word into pieces of at most `width` columns, keeping each character whole. */
 function cut(word, width) {
   const pieces = [""];
+  let used = 0;
   for (const c of characters(word)) {
-    if (columns(pieces.at(-1) + c) <= width) pieces[pieces.length - 1] += c;
-    else pieces.push(c);
+    const size = columnsOfOne(c);
+    if (used + size <= width) pieces[pieces.length - 1] += c;
+    else {
+      pieces.push(c);
+      used = 0;
+    }
+    used += size;
   }
   return pieces;
 }

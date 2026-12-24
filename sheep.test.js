@@ -67,3 +67,19 @@ test("never cuts a character made of several code points", () => {
   const family = "👨‍👩‍👧";
   assert.ok(sheep({ say: family.repeat(20) }).includes(`| ${family.repeat(15)} |`));
 });
+
+test("gives half-width kana's voicing marks a column of their own", () => {
+  for (const [say, columns] of [["ｶﾞ", 2], ["ﾊﾟﾝ", 3], ["ｶﾞｷﾞｸﾞ", 6], ["ﾞ", 1]]) {
+    assert.equal(sheep({ say }).split("\n")[0], `.${"-".repeat(columns + 2)}.`, say);
+  }
+});
+
+test("keeps to 30 columns when a word starts with an invisible selector", () => {
+  assert.equal(sheep({ say: `${"a".repeat(29)} \ufe0f` }).split("\n")[0], `.${"-".repeat(32)}.`);
+});
+
+test("cuts long invisible text quickly", { timeout: 5000 }, () => {
+  const start = performance.now();
+  sheep({ say: "\u200b".repeat(20000) });
+  assert.ok(performance.now() - start < 2000);
+});
