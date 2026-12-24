@@ -31,7 +31,7 @@ export function sheep({ wool = 10, facing = "left", asleep = false, say = "" } =
     `  \`--'${w.slice(1)}`,
     `      ||${" ".repeat(size - 6)}||`,
   ];
-  const width = size + 7;
+  const width = size + 8;
   if (facing === "right") body = body.map((line) => mirror(line.padEnd(width)));
 
   const lines = wrap(String(say), 30);
