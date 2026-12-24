@@ -1,0 +1,11 @@
+{
+  "name": "ascii-sheep",
+  "version": "1.0.0",
+  "description": "Draws sheep in ASCII",
+  "type": "module",
+  "exports": "./sheep.js",
+  "files": ["sheep.js"],
+  "scripts": { "test": "node --test" },
+  "repository": "github:openherd-lab/ascii-sheep",
+  "license": "MIT"
+}
