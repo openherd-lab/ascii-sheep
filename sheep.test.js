@@ -51,3 +51,19 @@ test("cuts a word too long for the bubble", () => {
   ]);
   assert.ok(sheep({ say: `a${"🐑".repeat(40)}` }).isWellFormed());
 });
+
+test("fits the bubble to columns, as wide characters take two", () => {
+  const bubble = (say) => sheep({ say }).split("\n").slice(0, -6);
+  for (const [say, columns] of [["羊は草", 6], ["안녕 baa", 8], ["ｶﾅ", 2], ["ＢＡ", 4], ["🐑!", 3],
+    ["👨‍👩‍👧", 2], ["🇫🇷", 2], ["❤️", 2], ["cafe\u0301", 4], ["baa\u200b", 3]]) {
+    const border = "-".repeat(columns + 2);
+    assert.deepEqual(bubble(say), [`.${border}.`, `| ${say} |`, `'${border}'`], say);
+  }
+  assert.deepEqual(bubble(`${"羊".repeat(16)} 🐑`).slice(1, 3),
+    [`| ${"羊".repeat(15)} |`, `| 羊 🐑${" ".repeat(25)} |`]);
+});
+
+test("never cuts a character made of several code points", () => {
+  const family = "👨‍👩‍👧";
+  assert.ok(sheep({ say: family.repeat(20) }).includes(`| ${family.repeat(15)} |`));
+});

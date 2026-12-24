@@ -2,14 +2,36 @@ const SWAP = { "(": ")", ")": "(", "`": "'", "'": "`" };
 
 const mirror = (line) => [...line].reverse().map((c) => SWAP[c] ?? c).join("");
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+const characters = (text) => Array.from(graphemes.segment(text), ({ segment }) => segment);
+
+// What monospace fonts draw two columns wide: emoji, and CJK other than its half-width forms.
+const WIDE = /(?![\uff61-\uffdc])[\p{Emoji_Presentation}\ufe0f\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3001-\u303e\uff01-\uff60\uffe0-\uffe6]/u;
+const INVISIBLE = /^[\p{M}\p{Cf}]+$/u;
+
+/** How many columns a text takes in a monospace font. */
+const columns = (text) => characters(text)
+  .reduce((sum, c) => sum + (INVISIBLE.test(c) ? 0 : WIDE.test(c) ? 2 : 1), 0);
+
+const pad = (text, width) => text + " ".repeat(width - columns(text));
+
+/** Cuts a word into pieces of at most `width` columns, keeping each character whole. */
+function cut(word, width) {
+  const pieces = [""];
+  for (const c of characters(word)) {
+    if (columns(pieces.at(-1) + c) <= width) pieces[pieces.length - 1] += c;
+    else pieces.push(c);
+  }
+  return pieces;
+}
+
 function wrap(text, width) {
   const lines = [""];
-  // A word wider than the bubble is cut into pieces; "u" keeps emoji whole.
-  const pieces = new RegExp(`.{1,${width}}`, "gu");
-  for (const word of text.split(/\s+/).flatMap((w) => w.match(pieces) ?? [])) {
+  for (const word of text.split(/\s+/).flatMap((w) => cut(w, width))) {
     const last = lines[lines.length - 1];
     if (!last) lines[lines.length - 1] = word;
-    else if (last.length + 1 + word.length <= width) lines[lines.length - 1] += ` ${word}`;
+    else if (!word) continue;
+    else if (columns(last) + 1 + columns(word) <= width) lines[lines.length - 1] += ` ${word}`;
     else lines.push(word);
   }
   return lines;
@@ -36,10 +58,10 @@ export function sheep({ wool = 10, facing = "left", asleep = false, say = "" } =
 
   const lines = wrap(String(say), 30);
   if (lines[0]) {
-    const inner = Math.max(...lines.map((line) => line.length));
+    const inner = Math.max(...lines.map(columns));
     const bubble = [
       `.${"-".repeat(inner + 2)}.`,
-      ...lines.map((line) => `| ${line.padEnd(inner)} |`),
+      ...lines.map((line) => `| ${pad(line, inner)} |`),
       `'${"-".repeat(inner + 2)}'`,
     ];
     // The tail points at the head; a short bubble moves right to stay above it.
