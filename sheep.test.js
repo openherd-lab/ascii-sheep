@@ -51,3 +51,35 @@ test("cuts a word too long for the bubble", () => {
   ]);
   assert.ok(sheep({ say: `a${"🐑".repeat(40)}` }).isWellFormed());
 });
+
+test("fits the bubble to columns, as wide characters take two", () => {
+  const bubble = (say) => sheep({ say }).split("\n").slice(0, -6);
+  for (const [say, columns] of [["羊は草", 6], ["안녕 baa", 8], ["ラーメン", 8], ["ｶﾅ", 2], ["ＢＡ", 4], ["🐑!", 3],
+    ["👨‍👩‍👧", 2], ["🇫🇷", 2], ["❤️", 2], ["cafe\u0301", 4], ["baa\u200b", 3]]) {
+    const border = "-".repeat(columns + 2);
+    assert.deepEqual(bubble(say), [`.${border}.`, `| ${say} |`, `'${border}'`], say);
+  }
+  assert.deepEqual(bubble(`${"羊".repeat(16)} 🐑`).slice(1, 3),
+    [`| ${"羊".repeat(15)} |`, `| 羊 🐑${" ".repeat(25)} |`]);
+});
+
+test("never cuts a character made of several code points", () => {
+  const family = "👨‍👩‍👧";
+  assert.ok(sheep({ say: family.repeat(20) }).includes(`| ${family.repeat(15)} |`));
+});
+
+test("gives half-width kana's voicing marks a column of their own", () => {
+  for (const [say, columns] of [["ｶﾞ", 2], ["ﾊﾟﾝ", 3], ["ｶﾞｷﾞｸﾞ", 6], ["ﾞ", 1]]) {
+    assert.equal(sheep({ say }).split("\n")[0], `.${"-".repeat(columns + 2)}.`, say);
+  }
+});
+
+test("keeps to 30 columns when a word starts with an invisible selector", () => {
+  assert.equal(sheep({ say: `${"a".repeat(29)} \ufe0f` }).split("\n")[0], `.${"-".repeat(32)}.`);
+});
+
+test("cuts long invisible text quickly", { timeout: 5000 }, () => {
+  const start = performance.now();
+  sheep({ say: "\u200b".repeat(20000) });
+  assert.ok(performance.now() - start < 2000);
+});
