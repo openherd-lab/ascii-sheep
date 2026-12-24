@@ -4,7 +4,7 @@ A tiny JavaScript library that draws sheep in ASCII. One file, no dependencies, 
 See it at work in [sheep-meadow](https://openherd-lab.github.io/sheep-meadow/).
 
 ```js
-import { sheep } from "https://cdn.jsdelivr.net/gh/openherd-lab/ascii-sheep@v1.0.0/sheep.js";
+import { sheep } from "https://cdn.jsdelivr.net/gh/openherd-lab/ascii-sheep@v1.0.1/sheep.js";
 
 console.log(sheep({ wool: 14, say: "Baa!" }));
 ```

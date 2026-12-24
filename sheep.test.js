@@ -30,3 +30,13 @@ test("speaks, wrapping long lines", () => {
   assert.ok(sheep({ say: "baa ".repeat(30) }).split("\n").every((l) => l.length <= 34));
   assert.equal(sheep({ say: "  " }), sheep());
 });
+
+test("cuts a word too long for the bubble", () => {
+  const lines = sheep({ say: "a".repeat(70) }).split("\n");
+  assert.deepEqual(lines.slice(1, 4), [
+    `| ${"a".repeat(30)} |`,
+    `| ${"a".repeat(30)} |`,
+    `| ${"a".repeat(10).padEnd(30)} |`,
+  ]);
+  assert.ok(sheep({ say: `a${"🐑".repeat(40)}` }).isWellFormed());
+});
