@@ -4,7 +4,9 @@ const mirror = (line) => [...line].reverse().map((c) => SWAP[c] ?? c).join("");
 
 function wrap(text, width) {
   const lines = [""];
-  for (const word of text.split(/\s+/).filter(Boolean)) {
+  // A word wider than the bubble is cut into pieces; "u" keeps emoji whole.
+  const pieces = new RegExp(`.{1,${width}}`, "gu");
+  for (const word of text.split(/\s+/).flatMap((w) => w.match(pieces) ?? [])) {
     const last = lines[lines.length - 1];
     if (!last) lines[lines.length - 1] = word;
     else if (last.length + 1 + word.length <= width) lines[lines.length - 1] += ` ${word}`;
