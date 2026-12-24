@@ -54,7 +54,7 @@ test("cuts a word too long for the bubble", () => {
 
 test("fits the bubble to columns, as wide characters take two", () => {
   const bubble = (say) => sheep({ say }).split("\n").slice(0, -6);
-  for (const [say, columns] of [["羊は草", 6], ["안녕 baa", 8], ["ｶﾅ", 2], ["ＢＡ", 4], ["🐑!", 3],
+  for (const [say, columns] of [["羊は草", 6], ["안녕 baa", 8], ["ラーメン", 8], ["ｶﾅ", 2], ["ＢＡ", 4], ["🐑!", 3],
     ["👨‍👩‍👧", 2], ["🇫🇷", 2], ["❤️", 2], ["cafe\u0301", 4], ["baa\u200b", 3]]) {
     const border = "-".repeat(columns + 2);
     assert.deepEqual(bubble(say), [`.${border}.`, `| ${say} |`, `'${border}'`], say);

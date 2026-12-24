@@ -5,8 +5,10 @@ const mirror = (line) => [...line].reverse().map((c) => SWAP[c] ?? c).join("");
 const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const characters = (text) => Array.from(graphemes.segment(text), ({ segment }) => segment);
 
-// What monospace fonts draw two columns wide: emoji, and CJK other than its half-width forms.
-const WIDE = /(?![\uff61-\uffdc])[\p{Emoji_Presentation}\ufe0f\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\u3001-\u303e\uff01-\uff60\uffe0-\uffe6]/u;
+// What monospace fonts draw two columns wide: emoji, and Unicode's wide East Asian blocks.
+const WIDE = new RegExp("[\\p{Emoji_Presentation}\\ufe0f\\u1100-\\u115f\\u2329\\u232a\\u2e80-\\u303e" +
+  "\\u3041-\\ua4cf\\ua960-\\ua97c\\uac00-\\ud7a3\\uf900-\\ufaff\\ufe10-\\ufe19\\ufe30-\\ufe6b\\uff01-\\uff60" +
+  "\\uffe0-\\uffe6\\u{16fe0}-\\u{18dff}\\u{1aff0}-\\u{1b2ff}\\u{1f200}-\\u{1f265}\\u{20000}-\\u{3fffd}]", "u");
 const INVISIBLE = /^[\p{M}\p{Cf}]+$/u;
 
 /** How many columns a text takes in a monospace font. */
