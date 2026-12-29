@@ -61,7 +61,8 @@ function wrap(text, width) {
  * asleep: closes its eye. say: what it says, in a bubble above it.
  */
 export function sheep({ wool = 10, facing = "left", asleep = false, say = "" } = {}) {
-  const size = Math.min(40, Math.max(8, Math.round(Number(wool)) || 10));
+  const asked = Math.round(Number.parseFloat(wool));
+  const size = Number.isNaN(asked) ? 10 : Math.min(40, Math.max(8, asked));
   const w = "@".repeat(size);
   let body = [
     `     .${w.slice(2)}.`,

@@ -1,6 +1,6 @@
 {
   "name": "ascii-sheep",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Draws sheep in ASCII",
   "type": "module",
   "exports": "./sheep.js",
