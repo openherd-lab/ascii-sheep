@@ -31,9 +31,10 @@ test("faces right as a true mirror image", () => {
 test("sleeps", () => assert.match(sheep({ asleep: true }), /\(- {2}\)/));
 
 test("keeps its wool between 8 and 40", () => {
-  assert.equal(sheep({ wool: 1 }), sheep({ wool: 8 }));
+  for (const wool of [1, 0, "0", 0.4, -5]) assert.equal(sheep({ wool }), sheep({ wool: 8 }));
   assert.equal(sheep({ wool: 999 }), sheep({ wool: 40 }));
-  assert.equal(sheep({ wool: "x" }), sheep());
+  assert.equal(sheep({ wool: "12" }), sheep({ wool: 12 }));
+  for (const wool of ["x", "", null]) assert.equal(sheep({ wool }), sheep());
 });
 
 test("speaks, wrapping long lines", () => {
